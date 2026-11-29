@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Galaxy Strike</title>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -59,7 +59,7 @@ input[type=range]{padding:0;accent-color:var(--cy)}.bt:disabled{opacity:.45}.nw{
 <script>
 const $=s=>document.querySelector(s),W=360,H=640,cv=$('#c'),x=cv.getContext('2d'),st=$('#st'),sc=$('#sc');
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
-let S={coins:0,best:0,ships:[1,0,0,0,0,0,0,0],ship:0,sw:1,up:[0,0,0,0,0,0,0,0,0,0,0,0],diff:1,owner:false,mute:false,sk:0,sks:[1,0,0,0,0],ab:0,abs:[1,0,0,0,0],ph:'',gems:0,vm:.65,vs:1,nv:'',dl:'',abx:[0,0,0],nab:1,bp:{},bz:58};
+let S={coins:0,best:0,ships:[1,0,0,0,0,0,0,0],ship:0,sw:1,up:[0,0,0,0,0,0,0,0,0,0,0,0],diff:1,owner:false,mute:false,sk:0,sks:[1,0,0,0,0],ab:0,abs:[1,0,0,0,0],ph:'',gems:0,vm:.65,vs:1,nv:'',dl:'',abx:[0,0,0],nab:1,bp:{},bz:58,stt:{},tu:0,nvb:0,nsh:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('gs5')||'{}'))}catch(e){}
 S.owner=false;while(S.up.length<12)S.up.push(0);if(!S.abx.some(v=>v)&&S.ab)S.abx[0]=S.ab;const save=()=>{try{localStorage.setItem('gs5',JSON.stringify(S))}catch(e){}};
 const SH=[
@@ -173,13 +173,13 @@ function formation(){const g=G,w=g.wave,R=Math.min(5,2+(w/2|0)),C=Math.min(7,4+(
 for(let r=0;r<R;r++)for(let c=0;c<C;c++){const t=w<2?0:r==0?(w>3?2:1):r==1&&w>2?1:0,fx=180+(c-(C-1)/2)*40,e=mkE(t,fx,-30-r*40);e.fm={fx,fy:90+r*38};g.e.push(e)}}
 function nextWave(){const g=G;g.wave++;g.mt=2.2;if(g.wave%10==0){if(g.p.hp<g.p.max)g.p.hp++;g.gm=(g.gm||0)+2}if(g.wave%5==0){g.msg='⚠ Chefe da onda '+g.wave;g.q=0;g.e.push(mkE(3,180,-50))}else{g.msg='Onda '+g.wave;g.q=0;formation()}g.sp=1}
 function boom(px,py,c,n){if(G.fx.length>120)n=n>>2;for(let i=0;i<n;i++){const a=rnd(0,6.3),s=rnd(40,200);G.fx.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:rnd(.3,.8),c,r:rnd(1.5,3.5)})}}
-function kill(e){const g=G,d=ET[e.t];e.dead=1;boom(e.x,e.y,d.c,e.t==3?70:16);SFX.boom();g.sc+=Math.round(d.pts*g.combo);const v=cm();
+function kill(e){const g=G,d=ET[e.t];e.dead=1;boom(e.x,e.y,d.c,e.t==3?70:16);SFX.boom();stp(e.t==3?'bk':'k');g.sc+=Math.round(d.pts*g.combo);const v=cm();
 for(let i=0;i<d.cv;i++)g.c.push({x:e.x+rnd(-14,14),y:e.y+rnd(-10,10),vx:rnd(-50,50),vy:rnd(-90,10),v});
-if(g.combo<5)g.combo++;g.ct=2.5;
+if(g.combo<5)g.combo++;stm('cb',g.combo);g.ct=2.5;
 if(e.t==3||Math.random()<.07+.01*S.up[7])g.pw.push({x:e.x,y:e.y,k:['w','h','b','s','l','d','z'][Math.random()*7|0]});
-if(e.t==3){shake=14;g.gm=(g.gm||0)+3+(S.up[8]>>1)}}
-function hurt(){const p=G.p;if(p.inv>0||G.god)return;p.hp--;p.inv=1.5;shake=12;navigator.vibrate&&navigator.vibrate(70);SFX.hit();boom(p.x,p.y,SH[S.ship].c,14);G.combo=1;if(p.hp<=0){boom(p.x,p.y,'#fff',40);over()}}
-function bomb(){if(state!='play'||G.bombs<1)return;const g=G;if(!S.owner)g.bombs--;SFX.bomb();shake=16;g.eb=[];g.fl=.5;g.e.forEach(e=>{e.hp-=14;if(e.hp<=0)kill(e)})}
+if(e.t==3){shake=14;vb([60,40,120]);g.gm=(g.gm||0)+3+(S.up[8]>>1)}}
+function hurt(){const p=G.p;if(p.inv>0||G.god)return;p.hp--;p.inv=1.5;shake=12;vb(70);SFX.hit();boom(p.x,p.y,SH[S.ship].c,14);G.combo=1;if(p.hp<=0){boom(p.x,p.y,'#fff',40);over()}}
+function bomb(){if(state!='play'||G.bombs<1)return;const g=G;if(!S.owner)g.bombs--;SFX.bomb();vb(40);shake=16;g.eb=[];g.fl=.5;g.e.forEach(e=>{e.hp-=14;if(e.hp<=0)kill(e)})}
 function upd(dt){const g=G,p=g.p,sh=SH[S.ship],D=DF[S.diff],ow=S.owner,u=S.up;
 if(dr){const f=Math.min(1,dt*16);p.x+=(dr.tx-p.x)*f;p.y+=(dr.ty-p.y)*f}
 else{const v=240*sh.sp*dt;p.x+=(K('ArrowRight','d')-K('ArrowLeft','a'))*v;p.y+=(K('ArrowDown','s')-K('ArrowUp','w'))*v}
@@ -203,8 +203,8 @@ g.pw.forEach(q=>{q.y+=70*dt;if(Math.hypot(q.x-p.x,q.y-p.y)<22){q.dead=1;SFX.pow(
 if((g.ct-=dt)<=0)g.combo=1;g.mt-=dt;
 g.fx.forEach(f=>{f.l-=dt;f.x+=(f.vx||0)*dt;f.y+=(f.vy||0)*dt});
 ['b','e','eb','c','pw'].forEach(k=>g[k]=g[k].filter(o=>!o.dead));g.fx=g.fx.filter(f=>f.l>0)}
-function over(){const g=G,earn=Math.floor(g.co)+Math.floor(g.sc/200),nb=g.sc>S.best,cc=S.owner?0:100+20*g.wave;S.coins+=earn;S.gems=(S.gems|0)+(g.gm||0);g.bank=earn;if(nb)S.best=g.sc;save();state='end';dr=null;st.classList.remove('pl');
-setTimeout(()=>{if(state=='end')ui(`<h2>Fim de jogo</h2><div style="font-size:34px;color:#fff">${g.sc}</div><div>${nb?'🏆 Novo recorde!':'Recorde '+S.best}</div><div class=co>+${earn} moedas${S.owner?' (👑 ×3)':''}</div>${g.gm?'<div class=co>+'+g.gm+' 💎</div>':''}<small>Onda ${g.wave}, ${DF[S.diff].n}</small>${g.cont||S.coins-earn<cc?'':`<button class=bt data-a=cont>Continuar (🪙 ${cc})</button>`}<button class=bt data-a=play>Jogar de novo</button><button class=bt data-a=shop>Hangar</button><button class=bt data-a=menu>Menu</button>`)},900)}
+function over(){const g=G,earn=Math.floor(g.co)+Math.floor(g.sc/200),nb=g.sc>S.best,cc=S.owner?0:100+20*g.wave;S.coins+=earn;S.gems=(S.gems|0)+(g.gm||0);g.bank=earn;if(nb)S.best=g.sc;stp('g');stm('w',g.wave);stp('co',earn);save();state='end';dr=null;st.classList.remove('pl');
+setTimeout(()=>{if(state=='end')ui(`<h2>Fim de jogo</h2><div style="font-size:34px;color:#fff">${g.sc}</div><div>${nb?'🏆 Novo recorde!':'Recorde '+S.best}</div><div class=co>+${earn} moedas${S.owner?' (👑 ×3)':''}</div>${g.gm?'<div class=co>+'+g.gm+' 💎</div>':''}<small>Onda ${g.wave}, ${DF[S.diff].n}</small>${g.cont||S.coins-earn<cc?'':`<button class=bt data-a=cont>Continuar (🪙 ${cc})</button>`}<button class=bt data-a=play>Jogar de novo</button><button class=bt data-a=shr>Compartilhar</button><button class=bt data-a=shop>Hangar</button><button class=bt data-a=menu>Menu</button>`)},900)}
 
 /* ---------- desenho ---------- */
 function hud(){const g=G,p=g.p;{const q=x.createLinearGradient(0,0,0,72);q.addColorStop(0,'#000d');q.addColorStop(1,'#0000');x.fillStyle=q;x.fillRect(0,0,W,72)}x.font="700 15px 'Chakra Petch',system-ui";x.textBaseline='middle';x.textAlign='left';x.fillStyle='#fff';x.fillText('★ '+g.sc,10,16);
@@ -214,7 +214,7 @@ x.textAlign='center';if(g.combo>1){x.fillStyle='#ff3da6';x.fillText('Combo ×'+g
 x.textAlign='right';x.fillStyle='#ff9d5c';x.fillText('💥 '+(S.owner?'∞':g.bombs),350,38);
 if(S.owner){x.textAlign='left';x.fillStyle='#ffd24d';x.fillText('👑 Modo Dono',10,58)}
 if(g.mt>0){x.globalAlpha=Math.min(1,g.mt);x.textAlign='center';x.font="700 26px 'Chakra Petch',system-ui";x.fillStyle='#fff';x.shadowColor='#4df3ff';x.shadowBlur=12;x.fillText(g.msg,180,200);x.shadowBlur=0;x.globalAlpha=1}}
-function draw(dt){x.save();if(shake>0){x.translate(rnd(-shake,shake)/2,rnd(-shake,shake)/2);shake=Math.max(0,shake-dt*40)}
+function draw(dt){x.save();if(shake>0){S.nsh||x.translate(rnd(-shake,shake)/2,rnd(-shake,shake)/2);shake=Math.max(0,shake-dt*40)}
 bgY=(bgY+30*dt)%1280;{const B=BGS[G&&state!='menu'?((G.wave-1)/5|0)%3:0];x.drawImage(B,0,bgY-1280);x.drawImage(B,0,bgY)}
 stars.forEach(s=>{s.y+=s.z*70*dt;if(s.y>H){s.y=-4;s.x=rnd(0,W)}x.globalAlpha=.3+s.z/4;x.fillStyle='#fff';x.fillRect(s.x,s.y,s.z,s.z*3)});x.globalAlpha=1;
 const g=G;
@@ -231,30 +231,31 @@ if(g.fl>0){x.fillStyle='rgba(255,255,255,'+g.fl+')';x.fillRect(0,0,W,H)}
 hud()}
 x.restore()}
 function loop(t){const dt=Math.min(.05,(t-last)/1e3||0);last=t;
-if(state=='play')upd(dt*(G.sl>0?.55:1));else if(state=='end'&&G){G.fx.forEach(f=>{f.l-=dt;f.x+=(f.vx||0)*dt;f.y+=(f.vy||0)*dt});G.fx=G.fx.filter(f=>f.l>0)}
+if(state=='play'){S.stt.t=(S.stt.t||0)+dt;upd(dt*(G.sl>0?.55:1))}else if(state=='end'&&G){G.fx.forEach(f=>{f.l-=dt;f.x+=(f.vx||0)*dt;f.y+=(f.vy||0)*dt});G.fx=G.fx.filter(f=>f.l>0)}
 draw(dt);requestAnimationFrame(loop)}
 
 /* ---------- telas ---------- */
 const OWNER_HASH='63muoiwquh';const hs=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 let bad=0,lockT=0,rs=0;
 function menu(){S.abx=S.abx.map(v=>S.owner||S.abs[v]?v:0);if(!S.owner&&!S.ships[S.ship])S.ship=0;if(!S.owner&&!S.sks[S.sk|0])S.sk=0;if(!S.owner&&!S.abs[S.ab|0])S.ab=0;
-ui(`<div><h1>GALAXY<b>STRIKE</b></h1><small class=cr>por <b>Luiz Henrique de Teotonio Vilela</b> · v2.3</small></div>
+ui(`<div><h1>GALAXY<b>STRIKE</b></h1><small class=cr>por <b>Luiz Henrique de Teotonio Vilela</b> · v2.4</small></div>
 <div class=stat><span class=co>🪙 ${S.coins}</span><span>★ ${S.best}</span><span class=co>💎 ${S.gems|0}</span></div>
 <button class="bt big" data-a=play>Jogar</button>
 <div class=duo><button class=bt data-a=nw>📰 Novidades</button><button class=bt data-a=pm>💎 Premium</button></div><div class=duo><button class=bt data-a=au>🎚 Áudio</button><button class=bt data-a=ed>🎮 Botões</button></div>
 <div class=duo><button class=bt data-a=shop>Hangar</button><button class="bt own ${S.owner?'on':''}" data-a=${S.owner?'pn':'lg'}>👑 ${S.owner?'Painel':'Dono'}</button></div>
+<div class=duo><button class=bt data-a=stt>📊 Estatísticas</button><button class=bt data-a=bkp>💾 Backup</button></div>
 <div class=mus><button class=mn data-a=tp aria-label=Anterior>‹</button><div class=mt><b>♪ ${TRK[S.trk|0].n}</b><small>${TRK[S.trk|0].a}</small></div><button class=mn data-a=tn aria-label=Próxima>›</button></div>
 <div class=lb>Dificuldade: mais risco, mais moedas</div>
 <div class=seg>${DF.map((d,i)=>`<button class="${i==S.diff?'on':''}" data-a=diff data-i=${i}>${d.n}</button>`).join('')}</div>
 <small>${S.owner?'Modo Dono ativo: moedas ×3, +2 vidas, bombas infinitas, +50% de dano, tudo liberado.':'Arraste para mover, o tiro é automático. 💥 bomba, ⚡ especial, ✨ habilidade.'}</small>`)}
-function news(t){t=t|0;S.nv='2.3';save();
-const V=[['2.3','27/11/2026',['Escolha de 1 a 3 botões de habilidade, cada um com a sua habilidade','Editor de botões: arraste para mover e ajuste o tamanho','Teclado: Q, R e T usam as habilidades']],['2.2','27/11/2026',['6 novas habilidades: Laser orbital, Chuva de meteoros, Tempo lento, Ímã de coletas, Escudo de energia e Tiro furioso','6 novas melhorias: Vida máxima, Chance de power-up, Gemas de chefe, Recarga de habilidades, Bônus de onda e Tiros inimigos mais lentos','Nova aba de Versões com o histórico']],['2.1','27/11/2026',['Naves Aurora, Orbe Nômade e Rondador','Melhorias Escudo inicial e Bombas iniciais','Vida extra e +2 💎 a cada 10 ondas','Painel do Dono ampliado']],['2.0','27/11/2026',['Ondas em formação','9 skins e gemas premium','3 mundos de fundo','Volume separado de música e efeitos']]];
+function news(t){t=t|0;S.nv='2.4';save();
+const V=[['2.4','29/11/2026',['Tutorial na primeira partida','Estatísticas e Backup: exporte e restaure o progresso com um código','Opções de vibração e de tremor de tela','Botão Compartilhar no fim da partida','Zoom liberado para acessibilidade']],['2.3','27/11/2026',['Escolha de 1 a 3 botões de habilidade, cada um com a sua habilidade','Editor de botões: arraste para mover e ajuste o tamanho','Teclado: Q, R e T usam as habilidades']],['2.2','27/11/2026',['6 novas habilidades: Laser orbital, Chuva de meteoros, Tempo lento, Ímã de coletas, Escudo de energia e Tiro furioso','6 novas melhorias: Vida máxima, Chance de power-up, Gemas de chefe, Recarga de habilidades, Bônus de onda e Tiros inimigos mais lentos','Nova aba de Versões com o histórico']],['2.1','27/11/2026',['Naves Aurora, Orbe Nômade e Rondador','Melhorias Escudo inicial e Bombas iniciais','Vida extra e +2 💎 a cada 10 ondas','Painel do Dono ampliado']],['2.0','27/11/2026',['Ondas em formação','9 skins e gemas premium','3 mundos de fundo','Volume separado de música e efeitos']]];
 const L=v=>`<ul class=nw>${v[2].map(x=>`<li>${x}</li>`).join('')}</ul>`;
 ui(`<h2>📰 Novidades</h2><div class=seg><button class="${t?'':'on'}" data-a=nt data-i=0>Novidades</button><button class="${t?'on':''}" data-a=nt data-i=1>Versões</button></div>${t?V.map(v=>`<div class=co>v${v[0]} · ${v[1]}</div>${L(v)}`).join(''):`<div class=co>Versão ${V[0][0]} · ${V[0][1]}</div>${L(V[0])}`}<button class="bt big" data-a=menu>Continuar</button>`)}
 function prem(m){const t=new Date().toDateString(),ok=S.dl!=t;ui(`<h2>💎 Premium</h2><div class=co>💎 ${S.gems|0} &nbsp; 🪙 ${S.coins}</div><div class=ok>${m||'Ganhe 💎 derrotando chefes e no bônus diário.'}</div><button class="bt big" data-a=dly ${ok?'':'disabled'}>${ok?'Bônus diário +5 💎':'Volte amanhã'}</button><div class=up><span>+1.500 🪙<br><small>Troque gemas por moedas</small></span><button class=ch data-a=ex>10 💎</button></div><div class=up><span>Skins premium<br><small>Dragão e Cósmico, no Hangar</small></span><button class=ch data-a=shop>Ver</button></div><small>Gemas só existem dentro do jogo, sem compra com dinheiro real.</small><button class=bt data-a=menu>Voltar</button>`)}
 function edt(){const z=S.bz||58,K=['bm','sp','a0','a1','a2'],T=k=>k=='bm'?'💥':k=='sp'?'⚡':AI[S.abx[+k[1]]]||'✨';
 ui(`<h2>🎮 Botões</h2><small>Arraste os botões para onde quiser</small><div class=lb>Botões de habilidade</div><div class=seg>${[1,2,3].map(n=>`<button class="${S.nab==n?'on':''}" data-a=nb data-i=${n}>${n}</button>`).join('')}</div><div class=lb>Tamanho</div><input id=bz type=range min=44 max=80 step=2 value=${z}><div class=row><button class=ch data-a=br>Restaurar</button><button class=ch data-a=menu>Salvar e voltar</button></div>${K.filter(k=>k[0]!='a'||+k[1]<S.nab).map(k=>`<button class="eb ${k[0]=='a'?'ab':''}" data-k=${k} style="left:${bpos(k)[0]}px;top:${bpos(k)[1]}px;width:${z}px;height:${z}px;font-size:${z*.38}px">${T(k)}</button>`).join('')}`)}
-function aus(){ui(`<h2>🎚 Áudio</h2><div class=lb>Música</div><input id=vm type=range min=0 max=1 step=.05 value=${S.vm??.65}><div class=lb>Efeitos (SFX)</div><input id=vs type=range min=0 max=1 step=.05 value=${S.vs??1}><button class=bt data-a=menu>Voltar</button>`)}
+function aus(){ui(`<h2>🎚 Áudio</h2><div class=lb>Música</div><input id=vm type=range min=0 max=1 step=.05 value=${S.vm??.65}><div class=lb>Efeitos (SFX)</div><input id=vs type=range min=0 max=1 step=.05 value=${S.vs??1}><div class=lb>Opções</div><div class=row><button class="ch ${S.nvb?'':'on'}" data-a=vib>📳 Vibração</button><button class="ch ${S.nsh?'':'on'}" data-a=shk>💥 Tremor de tela</button></div><button class=bt data-a=menu>Voltar</button>`)}
 function login(m){ui(`<h2>👑 Área do dono</h2><small>Digite a senha para abrir o painel.</small><input id=pw type=password autocomplete=off placeholder="Senha"><div class=er>${m||''}</div><button class="bt big" data-a=go>Entrar</button><button class=bt data-a=menu>Voltar</button>`)}
 function opn(m){ui(`<h2>👑 Painel do Dono</h2><div class=co>🪙 ${S.coins} &nbsp; 💎 ${S.gems|0}</div><div class=ok>${m||'Modo Dono ativo.'}</div><div class=row><button class=ch data-a=x1>+10.000 🪙</button><button class=ch data-a=x2>Liberar tudo</button><button class=ch data-a=x3>Melhorias no máximo</button><button class=ch data-a=x5>Onda inicial: ${S.sw||1}</button><button class=ch data-a=x6>+100.000 🪙</button><button class=ch data-a=x7>+100 💎</button><button class="ch ${S.od?'on':''}" data-a=x8>Dano ×2</button><button class="ch ${S.of?'on':''}" data-a=x9>Tiro rápido</button><button class=ch data-a=x4>${rs?'Confirmar: zerar':'Zerar progresso'}</button></div><input id=npw type=password autocomplete=off placeholder="Nova senha (mín. 6)"><button class=ch data-a=np>Trocar senha</button><button class="bt big" data-a=play>Jogar como dono</button><button class=bt data-a=menu>Menu</button><button class=bt data-a=lo>Sair do modo dono</button>`)}
 function shop(){const ow=S.owner,eq=i=>S.abx.slice(0,S.nab).indexOf(i)>=0;
@@ -266,8 +267,19 @@ ${ABL.map((a,i)=>i?`<div class=up><span>${a.n}<br><small>${a.d}. Recarga ${a.cd}
 ${UP.map((n,i)=>`<div class=up><span>${n}<br><small>Nível ${S.up[i]}/8</small></span><button class=ch data-a=up data-i=${i}>${S.up[i]>=8?'Máx':'🪙 '+upc(i)}</button></div>`).join('')}
 <div class=lb>Skins (cor da nave e dos tiros)</div><div class=row>${SK.map((k,i)=>`<button class="ch ${i==(S.sk|0)?'on':''}" data-a=sk data-i=${i}>${k.n}${S.sks[i]||S.owner?'':k.g?' 💎'+k.g:' 🪙'+k.p}</button>`).join('')}</div><button class=bt data-a=menu>Voltar</button>`);
 document.querySelectorAll('[data-s]').forEach(c=>c.getContext('2d').drawImage(skS[c.dataset.s][S.sk|0],0,0))}
+const vb=n=>{try{S.nvb||!navigator.vibrate||navigator.vibrate(n)}catch(e){}},stp=(k,v=1)=>{S.stt[k]=(S.stt[k]||0)+v},stm=(k,v)=>{if(v>(S.stt[k]||0))S.stt[k]=v};
+function tut(){ui(`<h2>Como jogar</h2><ul class=nw><li>👆 Arraste na tela para mover a nave. O tiro é automático.</li><li>💥 Bomba: limpa os tiros inimigos e fere os inimigos.</li><li>⚡ Especial: ataque da sua nave, com recarga.</li><li>✨ Habilidades: toque nos botões (teclado: Q, R e T).</li><li>🪙 Colete moedas e power-ups. Chefes soltam 💎.</li><li>🛠 Gaste no Hangar: naves, melhorias e skins.</li></ul><button class="bt big" data-a=play>Entendi, jogar</button>`)}
+function stats(){const s=S.stt,t=s.t|0,n=v=>(s[v]|0).toLocaleString('pt-BR');
+ui(`<h2>📊 Estatísticas</h2><div class=stat><span>★ ${S.best}</span><span>Onda máx. ${n('w')}</span></div><div class=up><span>Partidas</span><b>${n('g')}</b></div><div class=up><span>Inimigos derrotados</span><b>${n('k')}</b></div><div class=up><span>Chefes derrotados</span><b>${n('bk')}</b></div><div class=up><span>Melhor combo</span><b>×${n('cb')}</b></div><div class=up><span>Moedas ganhas</span><b>🪙 ${n('co')}</b></div><div class=up><span>Tempo jogado</span><b>${t/3600|0}h ${t%3600/60|0}min</b></div><button class=bt data-a=menu>Voltar</button>`)}
+function bak(m,k){const o={...S};delete o.owner;delete o.ph;let c='';try{c=btoa(unescape(encodeURIComponent(JSON.stringify(o))))}catch(e){}
+ui(`<h2>💾 Backup</h2><small>Copie o código e guarde. Para restaurar em outro aparelho, cole abaixo.</small><div class=lb>Seu código</div><input id=bco readonly value="${c}"><button class=ch data-a=cpy>Copiar código</button><div class=lb>Restaurar</div><input id=bci autocomplete=off placeholder="Cole o código aqui"><div class="${k?'ok':'er'}">${m||''}</div><button class="bt big" data-a=imp>Restaurar</button><button class=bt data-a=menu>Voltar</button>`)}
 function act(a,i){aud();if(!S.mute&&realTrack.paused)realTrack.play().catch(()=>{});
-if(a=='play')start();
+if(a=='play'){if(S.tu)start();else{S.tu=1;save();tut()}}
+else if(a=='stt')stats();else if(a=='bkp')bak();
+else if(a=='vib'){S.nvb=S.nvb?0:1;save();aus()}else if(a=='shk'){S.nsh=S.nsh?0:1;save();aus()}
+else if(a=='shr'){const t='Galaxy Strike: fiz '+G.sc+' pontos e cheguei na onda '+G.wave+'!';navigator.share?navigator.share({title:'Galaxy Strike',text:t}).catch(()=>{}):navigator.clipboard&&navigator.clipboard.writeText(t)}
+else if(a=='cpy'){const v=($('#bco')||{}).value||'';(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>bak('Código copiado!',1)).catch(()=>{const q=$('#bco');q&&(q.focus(),q.select())})}
+else if(a=='imp'){const v=(($('#bci')||{}).value||'').trim();try{const o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o||typeof o!='object'||typeof o.coins!='number')throw 0;for(const k in o)if(k in S&&k!='owner'&&k!='ph'&&o[k]!==null&&typeof o[k]==typeof S[k])S[k]=o[k];while(S.up.length<12)S.up.push(0);S.owner=false;save();bak('Progresso restaurado!',1)}catch(e){bak('Código inválido.')}}
 else if(a=='menu'){state='menu';st.classList.remove('pl');rs=0;menu()}
 else if(a=='shop'){state='menu';shop()}
 else if(a=='diff'){S.diff=i;save();menu()}
@@ -312,7 +324,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)act('pause')});
 const fit=()=>st.style.setProperty('--s',Math.min(innerWidth/W,innerHeight/H));addEventListener('resize',fit);fit();
 const ic=()=>document.querySelectorAll('[data-a=mute]').forEach(b=>b.textContent=S.mute?'🔇':'🔊');ic();
-S.nv!='2.3'?news():menu();requestAnimationFrame(loop);
+S.nv!='2.4'?news():menu();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
